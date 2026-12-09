@@ -3,7 +3,8 @@
 - Name: Alexandre Folleas
 - GitHub: @AlexAsh12
 - Team: G04 / T03 — AlexAsh12/esilv-marketpulse-g04-t03
-- Evidence branch: evidence/checkpoint-b-AlexAsh12
+- Evidence folder: evidence/alexandre_folleas/checkpoint-b/
+- Evidence PR: #17 (added), then moved to this folder
 
 ## My contributions (TD05–TD08)
 
