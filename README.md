@@ -204,6 +204,31 @@ These are the two canonical CORE runtime commands.
 
 The instructor starter repository does not necessarily contain every later-stage student file on day one. Files appear progressively during the lab sequence.
 
+## Current release
+
+```text
+Provider     : Bloomberg stage - APPROVED_SAMPLE
+Instrument   : AAPL - Apple Inc.
+Benchmark    : SP500 - S&P 500
+Lookback     : 1 month
+Interval     : Daily
+```
+
+`APPROVED_SAMPLE` means the application runs on the instructor-approved
+Bloomberg-stage fixtures in `data/sample/`. It is not evidence of live
+Bloomberg connectivity. The field mapping is documented in
+[docs/BLOOMBERG_FIELD_MAPPING.md](docs/BLOOMBERG_FIELD_MAPPING.md).
+
+Reproduce from a clean environment:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python src/main.py
+python src/dashboard.py
+```
+
 ## Installation
 
 The starter TD01-TD02 path uses only the Python standard library.
@@ -229,6 +254,7 @@ The complete dependency model, including standard-library modules, transitive de
 [MarketPulse libraries and dependencies](docs/13_MARKETPULSE_LIBRARIES_AND_DEPENDENCIES.md)
 
 Do not add packages that are not actually required by the implementation.
+
 
 ## Bloomberg teaching modes
 
