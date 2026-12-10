@@ -526,3 +526,26 @@ Run the same checks locally before pushing:
     ruff check .
     ruff format --check .
     pytest -q
+
+Question 1. Pourquoi la CI lance-t-elle ruff format --check . et non ruff format . ?
+
+ruff format . modifie les fichiers en place, sur la machine de GitHub, qui est détruite à la fin du job. Le job serait donc toujours vert, et le reformatage serait perdu, puisque rien n'est recommité dans le dépôt. ruff format --check . ne modifie rien : il échoue (code de sortie ≠ 0) dès qu'un fichier n'est pas formaté. La CI doit vérifier le code tel qu'il est dans le dépôt, pas le corriger en silence. C'est au développeur de lancer ruff format . en local, puis de commiter le résultat.
+
+Question 2. Un fichier de test contient def check_result(): et la CI est verte. Pourquoi est-ce un problème ?
+
+pytest ne collecte que les fonctions dont le nom commence par test (dans des fichiers test_*.py). check_result n'est donc jamais exécutée, et ses assert ne sont jamais vérifiés. La CI verte est un faux positif : elle laisse croire que ce comportement est testé alors qu'il ne l'est pas. Si le code est cassé, rien ne le signalera. On le voit au nombre de tests annoncé par pytest -q (N passed), qui ne compte pas cette fonction. Il faut la renommer test_check_result.
+
+Question 3. Pourquoi le job version a-t-il besoin de fetch-depth: 0, alors que les jobs de CI n'en ont pas besoin ?
+
+Par défaut, actions/checkout fait un clone superficiel (fetch-depth: 1) : seul le dernier commit, sans les tags. C'est suffisant pour le lint et les tests, qui n'ont besoin que des fichiers actuels. Le script next_version.sh, lui, a besoin de l'historique :
+
+git describe --tags doit retrouver le dernier tag v* ;
+git log <tag>..HEAD doit lire tous les messages de commit depuis ce tag.
+
+Sans fetch-depth: 0, aucun tag n'est visible : last_tag renvoie v0.0.0, et chaque exécution calcule v0.1.0.
+
+Question 4. Pourquoi release.yml appelle-t-il ci.yml avec uses:, au lieu de laisser ci.yml tourner aussi sur main ?
+
+Avec uses: ./.github/workflows/ci.yml (déclenché grâce à workflow_call), la CI devient le premier job du même run que la release. version ne démarre qu'après elle (needs: ci). Un tag n'est donc créé que sur un commit qui vient de passer lint et tests dans ce même run.
+
+Si ci.yml tournait aussi sur main, ce seraient deux workflows indépendants. La release pourrait taguer un commit même si la CI échouait en parallèle, et la CI tournerait deux fois sur chaque merge. D'où le branches-ignore: [main] dans ci.yml : une seule définition de la CI, réutilisée, et une seule exécution par merge.
