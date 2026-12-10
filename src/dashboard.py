@@ -1,8 +1,7 @@
-from dash import Dash, dcc, html
 import plotly.graph_objects as go
+from dash import Dash, dcc, html
 
 from main import build_market_snapshot
-
 
 app = Dash(__name__)
 snapshot = build_market_snapshot()  # built once, when the dashboard starts
@@ -19,24 +18,28 @@ instrument_base_100 = snapshot["instrument_base_100"]
 benchmark_base_100 = snapshot["benchmark_base_100"]
 
 
-context = html.Div([
-    html.P(f"Provider: {provider}"),
-    html.P(f"Instrument: {instrument['ticker']} - {instrument['name']}"),
-    html.P(f"Benchmark: {benchmark['ticker']} - {benchmark['name']}"),
-    html.P(f"Lookback: {lookback}"),
-    html.P(f"Interval: {interval}"),
-])
+context = html.Div(
+    [
+        html.P(f"Provider: {provider}"),
+        html.P(f"Instrument: {instrument['ticker']} - {instrument['name']}"),
+        html.P(f"Benchmark: {benchmark['ticker']} - {benchmark['name']}"),
+        html.P(f"Lookback: {lookback}"),
+        html.P(f"Interval: {interval}"),
+    ]
+)
 
 
 def indicator(title, text):
     return html.Div([html.H3(title), html.P(text)])
 
 
-performance = html.Div([
-    indicator("Instrument Return", f"{instrument_return:+.2f}%"),
-    indicator("Benchmark Return", f"{benchmark_return:+.2f}%"),
-    indicator("Relative Performance", f"{relative_performance:+.2f} pts"),
-])
+performance = html.Div(
+    [
+        indicator("Instrument Return", f"{instrument_return:+.2f}%"),
+        indicator("Benchmark Return", f"{benchmark_return:+.2f}%"),
+        indicator("Relative Performance", f"{relative_performance:+.2f} pts"),
+    ]
+)
 
 
 figure = go.Figure()
@@ -45,12 +48,14 @@ for series, meta in (
     (instrument_base_100, instrument),
     (benchmark_base_100, benchmark),
 ):
-    figure.add_trace(go.Scatter(
-        x=[row["date"] for row in series],
-        y=[row["value"] for row in series],
-        mode="lines",
-        name=meta["ticker"],
-    ))
+    figure.add_trace(
+        go.Scatter(
+            x=[row["date"] for row in series],
+            y=[row["value"] for row in series],
+            mode="lines",
+            name=meta["ticker"],
+        )
+    )
 
 figure.update_layout(
     title="Instrument vs Benchmark - Base 100",
@@ -59,12 +64,14 @@ figure.update_layout(
 )
 
 
-app.layout = html.Div([
-    html.H1("MarketPulse"),
-    context,
-    performance,
-    dcc.Graph(figure=figure),
-])
+app.layout = html.Div(
+    [
+        html.H1("MarketPulse"),
+        context,
+        performance,
+        dcc.Graph(figure=figure),
+    ]
+)
 
 
 if __name__ == "__main__":
