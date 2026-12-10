@@ -501,3 +501,28 @@ This README intentionally does not display CI, security, release or license badg
 **Course:** MESIFI472326 - Python, Git, Linux  
 **School:** ESILV - A4  
 **Use case:** MarketPulse - Multi-Source Financial Market Data Dashboard
+
+## Continuous integration
+
+Two GitHub Actions workflows protect the repository.
+
+| Workflow | Trigger | Jobs |
+|---|---|---|
+| `.github/workflows/ci.yml` | every pull request and every push on a branch other than `main` | `lint` (ruff check + ruff format --check), then `test` (pytest), only if lint is green |
+| `.github/workflows/release.yml` | every push on `main` (a merged pull request) | reuses `ci.yml`, then `version` computes the next SemVer tag with `scripts/next_version.sh`, then `tag` pushes an annotated tag |
+
+Versioning follows Conventional Commits, read from the commit messages since the last tag:
+
+| Commit message | Release |
+|---|---|
+| `fix: ...` | PATCH (v0.2.0 → v0.2.1) |
+| `feat: ...` | MINOR (v0.2.1 → v0.3.0) |
+| `feat!: ...` or `BREAKING CHANGE` | MAJOR (v0.3.0 → v1.0.0) |
+| `docs:`, `test:`, `ci:`, `chore:` | no tag |
+
+Run the same checks locally before pushing:
+
+    python -m pip install -r requirements.txt
+    ruff check .
+    ruff format --check .
+    pytest -q
