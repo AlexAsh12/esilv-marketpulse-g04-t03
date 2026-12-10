@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 
-
 # Must match the access mode recorded in docs/BLOOMBERG_FIELD_MAPPING.md.
 ACCESS_MODE = "APPROVED_SAMPLE"  # or "LIVE"
 
@@ -25,9 +24,7 @@ def find_reference_series(payload, provider_identifier):
     for series in payload["series"]:
         if series["provider_identifier"] == provider_identifier:
             return series
-    raise ValueError(
-        f"Approved Bloomberg-stage series not found: {provider_identifier}"
-    )
+    raise ValueError(f"Approved Bloomberg-stage series not found: {provider_identifier}")
 
 
 def normalize_reference_series(series):
@@ -49,9 +46,7 @@ def normalize_reference_series(series):
 # ---- LIVE path: body supplied or demonstrated by the instructor ----
 def fetch_raw_bloomberg_history(identifier, start_date, end_date):
     # Never replace with a guessed internet package.
-    raise NotImplementedError(
-        "LIVE Bloomberg access is not available in this repository"
-    )
+    raise NotImplementedError("LIVE Bloomberg access is not available in this repository")
 
 
 def normalize_bloomberg_history(raw_data, canonical_ticker):
