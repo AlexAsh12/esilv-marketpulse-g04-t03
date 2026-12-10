@@ -45,3 +45,16 @@ def calculate_relative_performance(
     benchmark_return,
 ):
     return instrument_return - benchmark_return
+
+
+def calculate_daily_returns(prices):
+    returns = []
+    for previous, current in zip(prices, prices[1:], strict=False):
+        returns.append(
+            {
+                "date": current["date"],
+                "ticker": current["ticker"],
+                "value": (current["close"] / previous["close"] - 1) * 100,
+            }
+        )
+    return returns
