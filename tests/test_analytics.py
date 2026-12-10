@@ -3,6 +3,7 @@ import pytest
 from analytics import (
     align_series,
     calculate_base_100,
+    calculate_daily_returns,
     calculate_period_return,
     calculate_relative_performance,
 )
@@ -67,3 +68,14 @@ def test_calculate_base_100_zero_first_close_raises():
     ]
     with pytest.raises(ZeroDivisionError):
         calculate_base_100(prices)
+
+
+def test_calculate_daily_returns_known_values():
+    prices = [
+        {"date": "2026-09-01", "ticker": "AAPL", "close": 100.0},
+        {"date": "2026-09-02", "ticker": "AAPL", "close": 110.0},
+        {"date": "2026-09-03", "ticker": "AAPL", "close": 99.0},
+    ]
+    result = calculate_daily_returns(prices)
+    assert [row["date"] for row in result] == ["2026-09-02", "2026-09-03"]
+    assert [row["value"] for row in result] == pytest.approx([10.0, -10.0])
